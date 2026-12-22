@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art study · 01</title>
+<style>
+  body { margin: 4vw auto; width: min(92vw, 1120px); background: #faf9f6; color: #233632; font: 15px system-ui }
+  header, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0 }
+  h1 { font: 500 26px Georgia, serif; margin: 0 auto 0 0 }
+  select, button { font: inherit; color: inherit; padding: 6px 10px; background: white; border: 1px solid #bbc5bd; border-radius: 6px }
+  a { margin-left: auto; color: inherit }
+  svg { display: block; width: 100%; aspect-ratio: 16/9; touch-action: none; cursor: grab; border-radius: 10px }
+  svg:active { cursor: grabbing }
+  svg { --ground:#eae4d1; --ink:#354e45; --green:#99ba85; --paving:#fffaf0; --tile:#e9986b; --shade:#b65b44; --line:6 }
+  svg.dusk { --ground:#354159; --ink:#1c263d; --green:#528179; --paving:#b5afab; --tile:#ffbf84; --shade:#cd725f }
+</style>
+<header>
+  <h1>Art study / 01</h1>
+  <label>Palette <select id="palette"><option>Day</option><option>Dusk</option></select></label>
+  <label><input id="guide" type="checkbox"> Sketch</label>
+  <button id="reset">Reset view</button>
+</header>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1152" aria-label="Park and building separated by a curving road">
+  <style>
+    rect { fill:var(--ground) }
+    g { stroke:var(--ink); stroke-width:var(--line); stroke-linejoin:round }
+    .park { fill:var(--green) }
+    .road { fill:none; stroke-width:94 }
+    .surface { stroke:var(--paving); stroke-width:82 }
+    .roof { fill:var(--tile) }
+    .roof-shadow { fill:var(--shade) }
+  </style>
+  <rect width="2048" height="1152"/>
+  <g id="park-west" class="park">
+    <path d="M224 200H656L780 380 588 592H224Z"/>
+  </g>
+  <g id="road-main-01" class="road">
+    <path id="centerline" d="M0 896C520 896 788 780 988 576C1232 352 1464 244 2048 244"/>
+    <use href="#centerline" class="surface"/>
+  </g>
+  <g id="building-042" class="building">
+    <path class="roof" d="M1308 656H1788V796H1308Z"/>
+    <path class="roof-shadow" d="M1308 796H1788V940H1308Z"/>
+  </g>
+  <!-- Reserved overlay position -->
+  <image href="../sketches/guide.png" width="2048" height="1152" visibility="hidden"/>
+</svg>
+<footer>Drag to pan · Scroll to zoom <a download="study.svg" id="export" href="#">Save SVG</a></footer>
+<script>
+  const svg = document.querySelector('svg')
+  const box = svg.viewBox.baseVal
+  const control = id => document.getElementById(id)
+  control('palette').onchange = e => svg.classList.toggle('dusk', e.target.value === 'Dusk')
+  control('guide').onchange = e => svg.querySelector('image').setAttribute('visibility', e.target.checked ? 'visible' : 'hidden')
+  control('reset').onclick = () => svg.setAttribute('viewBox', '0 0 2048 1152')
+  const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  let anchor
+  svg.onpointerdown = e => {
+    svg.setPointerCapture(e.pointerId)
+    anchor = point(e)
+  }
+  svg.onpointermove = e => {
+    if (!svg.hasPointerCapture(e.pointerId)) return
+    const p = point(e)
+    box.x += anchor.x - p.x
+    box.y += anchor.y - p.y
+  }
+  svg.onwheel = e => {
+    e.preventDefault()
+    const p = point(e)
+    const scale = Math.max(128, Math.min(2048, box.width * Math.exp(e.deltaY * 0.002))) / box.width
+    box.x += (p.x - box.x) * (1 - scale)
+    box.y += (p.y - box.y) * (1 - scale)
+    box.width *= scale
+    box.height *= scale
+  }
+  control('export').onclick = e => {
+    const copy = svg.cloneNode(true)
+    copy.setAttribute('viewBox', '0 0 2048 1152')
+    copy.removeAttribute('class')
+    copy.querySelector('image').remove()
+    const style = copy.querySelector('style')
+    const tokens = getComputedStyle(svg)
+    style.textContent = style.textContent
+      .replace(/var\((--[\w-]+)\)/g, (_, key) => tokens.getPropertyValue(key).trim())
+      .replace(/\s+/g, '')
+    const xml = new XMLSerializer().serializeToString(copy).replace(/<!--.*?-->/g, '').replace(/>\s+</g, '><')
+    e.currentTarget.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml)
+  }
+</script>
+</html>
