@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project X · Map preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --taxi: #ffc422;
+      --bus: #36cc95;
+      --underground: #ff5971;
+      --paper: #18212b;
+      --station-fill: #064daf;
+      --ink: #f4f6f8;
+      --border: #52606e;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15px system-ui, sans-serif;
+    }
+    main { width: min(96%, 1600px); margin: clamp(12px, 2vw, 32px) auto; }
+    header, fieldset { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px 22px; }
+    header { justify-content: space-between; }
+    h1 { font: 500 clamp(28px, 4vw, 42px) Georgia, serif; margin: 0; }
+    a { color: inherit; text-underline-offset: 3px; }
+    fieldset { padding: 8px 0 14px; border: 0; margin: 12px 0 0; }
+    legend { padding: 0; }
+    label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .swatch { width: 14px; height: 3px; border-radius: 3px; background: var(--route-color); }
+    [data-mode="taxi"] { --route-color: var(--taxi); }
+    [data-mode="bus"] { --route-color: var(--bus); }
+    [data-mode="underground"] { --route-color: var(--underground); }
+    .viewer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .viewer-tools[hidden] { display: none; }
+    button { font: inherit; color: inherit; background: #283542; border: 1px solid var(--border); border-radius: 6px; min-height: 34px; padding: 4px 10px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    #zoom-level { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+    #map-help { font-size: 13px; margin-left: 6px; }
+    #map { display: block; width: 100%; height: min(76svh, 74vw); overflow: hidden; touch-action: none; cursor: grab; }
+    #map[data-dragging] { cursor: grabbing; }
+    #map[hidden] { display: none; }
+    svg g[data-mode] { fill: none; stroke: var(--route-color); stroke-linecap: round; stroke-width: 0.85; }
+    svg g[data-mode="bus"] { stroke-width: 1.05; }
+    svg g[data-mode="underground"] { stroke-width: 1.2; }
+    svg [data-hidden] { display: none; }
+    #nodes { user-select: none; pointer-events: none; }
+    #nodes circle, #nodes rect { stroke: #000; stroke-width: 0.24; }
+    #nodes circle { fill: url(#station-light); }
+    #nodes path { fill: var(--station-fill); }
+    #nodes .bus-stop { fill: var(--bus); }
+    #nodes .underground-stop { fill: var(--underground); }
+    #nodes rect { fill: url(#plate-face); }
+    #nodes .plate-shadow { fill: #02050c; stroke: none; opacity: 0.7; }
+    #nodes text {
+      fill: #fff;
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-anchor: middle;
+    }
+    #status { margin: 12px 0 0; }
+  </style>
+  <script src="map-preview.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Map preview</h1>
+      <a href="art/samples/index.html">Art study</a>
+    </header>
+    <fieldset id="layers" disabled>
+      <legend>Visible layers</legend>
+      <label><input type="checkbox" value="taxi" checked><span class="swatch" data-mode="taxi" aria-hidden="true"></span>Taxi</label>
+      <label><input type="checkbox" value="bus" checked><span class="swatch" data-mode="bus" aria-hidden="true"></span>Bus</label>
+      <label><input type="checkbox" value="underground" checked><span class="swatch" data-mode="underground" aria-hidden="true"></span>Underground</label>
+      <label><input type="checkbox" value="nodes" checked>Stations</label>
+    </fieldset>
+    <div>
+      <div class="viewer-tools" id="viewer-tools" role="group" aria-label="Map view controls" hidden>
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <span id="zoom-level">100%</span>
+        <button type="button" id="reset-view">Reset view</button>
+        <span id="map-help">Scroll or pinch to zoom. Drag to pan.</span>
+      </div>
+      <svg id="map" role="img" aria-labelledby="map-title" aria-describedby="map-help" tabindex="0" hidden>
+        <title id="map-title">Transport map showing the traced route curves and node locations</title>
+        <defs>
+          <linearGradient id="station-light" x1="30%" y1="0%" x2="70%" y2="100%">
+            <stop stop-color="#fff" stop-opacity=".48"/>
+            <stop offset=".09" stop-color="#d7eeff" stop-opacity=".18"/>
+            <stop offset=".36" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".62" stop-color="#06122b" stop-opacity="0"/>
+            <stop offset=".88" stop-color="#06122b" stop-opacity=".12"/>
+            <stop offset="1" stop-color="#020612" stop-opacity=".55"/>
+          </linearGradient>
+          <linearGradient id="plate-face" x2="0%" y2="100%">
+            <stop stop-color="#8492a1"/>
+            <stop offset=".08" stop-color="#333d49"/>
+            <stop offset=".22" stop-color="#1d242d"/>
+            <stop offset=".8" stop-color="#080b10"/>
+            <stop offset=".94" stop-color="#030508"/>
+            <stop offset="1" stop-color="#303942"/>
+          </linearGradient>
+          <g id="station-base">
+            <circle cx=".08" cy=".18" r="1.03" fill="#000" opacity=".38"/>
+            <circle cy=".11" r="1" fill="#0b1017" stroke="#020409" stroke-width=".05"/>
+          </g>
+        </defs>
+        <g data-mode="taxi"></g>
+        <g data-mode="bus"></g>
+        <g data-mode="underground"></g>
+        <g id="nodes"></g>
+      </svg>
+      <p id="status" role="status">Loading map…</p>
+    </div>
+  </main>
+</body>
+</html>

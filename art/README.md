@@ -43,3 +43,53 @@ Use the static asset in an `<img>` when parent CSS needn't change its internals.
 Keep the scene vector-based. Reserve PNG/WebP for references or optional textures.
 To profile, record a reload and drag in Chrome DevTools Performance. Check for
 repeated geometry creation or work while idle. Export runs only on request.
+
+## Export map data
+
+Run the standard-library Python exporter from the project root.
+
+```powershell
+python scripts/export_map.py
+python scripts/export_map.py other.svg --output data/other.json
+```
+
+The first command reads `art/vectors/map_wip.svg` and regenerates
+`data/map.json` and `public/assets/art/map-paths.svg`. For a filename such as
+`other.svg`, the script checks the
+current directory first, then `art/vectors/`. You can also pass a full path.
+The SVG is the source of truth. JSON contains the viewBox,
+node centers and radii, and undirected connections by transport mode. Each connection
+uses the smaller node ID in `from`. Curves and styles stay in the SVG.
+
+Keep node circles in `Nodes`, named `node_1`, `node_2`, and so on. Use
+`Edges_Taxi`, `Edges_Bus`, and `Edges_Underground` for paths with IDs
+such as `yellow_1_8`, `bus_1_46`, and `underground_1_46`. Each path must
+join the two named node centers within 0.01 SVG units, in either drawing
+direction. Passing over another node does not add a connection.
+
+Invalid IDs, duplicate connections, unsupported geometry, or mismatched
+endpoints stop the export before replacing the JSON. The exporter reports
+disconnected components and overlapping node circles as warnings.
+
+## Browser map preview
+
+From the project root, serve the static files over HTTP.
+
+```powershell
+python -m http.server --bind 127.0.0.1 0
+```
+
+Port `0` lets Windows choose an available port. Open the local URL Python
+prints. The preview loads the node centers and connections from JSON and
+the traced curves from the generated SVG.
+Run the default export after editing the master to keep both files current.
+The browser palette lives in `index.html`, where `--taxi`, `--bus`, and
+`--underground` each control a whole layer and its legend swatch.
+
+Scroll or pinch inside the map to zoom. You can pan beyond the artwork at
+any zoom level, zoom out below 100%, and use **Reset view** to fit the full
+map again. With the map focused, use **+**, **−**, the arrow keys, and **0**.
+
+For shared colors in an Inkscape document, set a literal stroke on the group
+and remove each child's explicit stroke override. Inkscape can inherit that
+color even on versions that ignore CSS custom properties.
