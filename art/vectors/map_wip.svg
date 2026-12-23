@@ -3453,7 +3453,7 @@
        sodipodi:nodetypes="cc"
        sodipodi:insensitive="true" /><path
        style="opacity:0.92;fill:none;fill-opacity:1;stroke:#00ab9c;stroke-width:1.05833;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;paint-order:fill markers stroke"
-       d="m 299.80054,360.41449 c 0,0 3.21726,0.2011 2.91312,-1.93217 -2.56107,-17.33294 9.63432,-39.99003 9.3268,-59.23745"
+       d="m 299.80054,360.41449 c 0,0 3.21726,0.2011 2.91312,-1.93217 -2.56107,-17.33294 9.63432,-39.99003 9.10757,-59.50835"
        id="bus_157_185"
        sodipodi:nodetypes="ccc"
        sodipodi:insensitive="true" /><path
@@ -3608,7 +3608,7 @@
        sodipodi:nodetypes="cc"
        sodipodi:insensitive="true" /><path
        style="opacity:0.92;fill:none;fill-opacity:1;stroke:#00ab9c;stroke-width:1.05833;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;paint-order:fill markers stroke"
-       d="m 22.812777,296.72449 c 0.39802,-6.22823 -7.228061,-15.25949 -5.008447,-46.40905 4.979292,0.28249 4.925546,1.61906 43.636989,-0.55985"
+       d="m 22.812777,296.72449 c 0.39802,-6.22823 -7.228061,-15.25949 -5.008447,-46.40905 4.979292,0.28249 4.925546,1.61906 42.418021,0.44144"
        id="bus_122_144"
        sodipodi:nodetypes="ccc"
        sodipodi:insensitive="true" /><path
@@ -3629,7 +3629,7 @@
        sodipodi:insensitive="true" /><path
        style="opacity:0.92;fill:none;fill-opacity:1;stroke:#00ab9c;stroke-width:1.05833;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;paint-order:fill markers stroke"
        d="m 14.997372,332.66369 c -6.3454824,22.92211 6.305353,6.74046 20.19403,31.18381 12.376191,-9.08687 9.083593,-1.04964 24.750002,12.71363"
-       id="bus_176_189"
+       id="bus_176_190"
        sodipodi:nodetypes="ccc"
        sodipodi:insensitive="true" /><path
        style="opacity:0.92;fill:none;fill-opacity:1;stroke:#00ab9c;stroke-width:1.05833;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;paint-order:fill markers stroke"
