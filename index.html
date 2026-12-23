@@ -43,7 +43,16 @@
     svg g[data-mode="bus"] { stroke-width: 1.05; }
     svg g[data-mode="underground"] { stroke-width: 1.2; }
     svg [data-hidden] { display: none; }
-    #nodes { user-select: none; pointer-events: none; }
+    #nodes { user-select: none; }
+    #nodes use, #nodes .plate-shadow { pointer-events: none; }
+    #map [data-mode] > path, #nodes > g {
+      transition: opacity 160ms ease-out;
+    }
+    #map.is-hovering [data-mode] > path:not(.is-connected),
+    #map.is-hovering #nodes > g:not(.is-connected) { opacity: 0.18; }
+    @media (prefers-reduced-motion: reduce) {
+      #map [data-mode] > path, #nodes > g { transition: none; }
+    }
     #nodes circle, #nodes rect { stroke: #000; stroke-width: 0.24; }
     #nodes circle { fill: url(#station-light); }
     #nodes path { fill: var(--station-fill); }

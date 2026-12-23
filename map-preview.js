@@ -119,8 +119,47 @@ function enableMapNavigation([left, top, fullWidth, fullHeight]) {
   document.querySelector("#viewer-tools").hidden = false
 }
 
+function enableStationHover(stations) {
+  let active = null
+  const highlighted = new Set()
+
+  function highlight(station) {
+    if (station === active) return
+    active = station
+    for (const element of highlighted) element.classList.remove("is-connected")
+    highlighted.clear()
+
+    if (station) {
+      highlighted.add(station.sign)
+      for (const { path, neighbor } of station.links) {
+        if (path.parentElement.hasAttribute("data-hidden")) continue
+        highlighted.add(path)
+        highlighted.add(neighbor.sign)
+      }
+      for (const element of highlighted) element.classList.add("is-connected")
+    }
+    map.classList.toggle("is-hovering", Boolean(station))
+  }
+
+  function clear() {
+    highlight(null)
+  }
+
+  map.addEventListener("pointerover", event => {
+    if (event.pointerType === "touch" || event.buttons || map.hasAttribute("data-dragging")) return
+    const sign = event.target.closest("[data-station]")
+    highlight(sign ? stations.get(Number(sign.dataset.station)) : null)
+  })
+  map.addEventListener("pointerleave", clear)
+  map.addEventListener("pointerdown", clear)
+  map.addEventListener("pointercancel", clear)
+  layers.addEventListener("change", clear)
+  window.addEventListener("blur", clear)
+}
+
 function stationSign({ id, x, y, r }, modes) {
   const sign = svgElement("g", { id: `station-${id}`, transform: `translate(${x} ${y})` })
+  sign.dataset.station = id
   const base = svgElement("use", { href: "#station-base", transform: `scale(${r})` })
   const upper = svgElement("path", { d: `M ${-r} 0 A ${r} ${r} 0 0 1 ${r} 0 Z` })
   const lower = svgElement("path", { d: `M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0 Z` })
@@ -159,17 +198,25 @@ async function loadMap() {
   }
 
   const fragments = new Map([...groups.keys()].map(key => [key, document.createDocumentFragment()]))
-  const stationModes = new Map(data.nodes.map(node => [node.id, new Set()]))
+  const stations = new Map(data.nodes.map(node => [node.id, { modes: new Set(), links: [] }]))
   for (const edge of data.edges) {
     const id = `${edge.mode}-${edge.from}-${edge.to}`
     const d = paths.get(id)
     if (!d) throw new Error(`Missing curve for ${id}. Regenerate the map.`)
-    fragments.get(edge.mode).append(svgElement("path", { id, d }))
-    stationModes.get(edge.from).add(edge.mode)
-    stationModes.get(edge.to).add(edge.mode)
+    const path = svgElement("path", { id, d })
+    fragments.get(edge.mode).append(path)
+    // Each undirected connection has one curve shared by both endpoints.
+    const from = stations.get(edge.from)
+    const to = stations.get(edge.to)
+    from.modes.add(edge.mode)
+    to.modes.add(edge.mode)
+    from.links.push({ path, neighbor: to })
+    to.links.push({ path, neighbor: from })
   }
   for (const node of data.nodes) {
-    fragments.get("nodes").append(stationSign(node, stationModes.get(node.id)))
+    const station = stations.get(node.id)
+    station.sign = stationSign(node, station.modes)
+    fragments.get("nodes").append(station.sign)
   }
 
   map.setAttribute("viewBox", data.viewBox.join(" "))
@@ -183,6 +230,7 @@ async function loadMap() {
   }
   map.removeAttribute("hidden")
   enableMapNavigation(data.viewBox)
+  enableStationHover(stations)
   layers.disabled = false
   status.textContent = `${data.nodes.length} nodes · ${data.edges.length} connections`
 }
